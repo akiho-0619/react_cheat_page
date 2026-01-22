@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>データ取得 | React チートページ</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link href="https://unpkg.com/prismjs@1.29.0/themes/prism.min.css" rel="stylesheet" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; line-height: 1.6; background: #f5f7fb; margin: 0; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    header { text-align: center; padding: 20px 0; }
+    h1 { color: #0ea5e9; margin: 0 0 8px; }
+    nav { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; font-size: 14px; }
+    nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    nav a:hover { text-decoration: underline; }
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e5e7eb; margin-bottom: 18px; }
+    .card header { background: #f0f9ff; border-bottom: 1px solid #e5e7eb; padding: 12px 16px; text-align: left; }
+    .card header h2 { margin: 0; font-size: 18px; color: #0ea5e9; }
+    .card .content { padding: 16px; }
+    .badge { display: inline-block; background: #10b981; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; margin-left: 6px; }
+    .demo { border: 1px dashed #d1d5db; background: #fafafa; border-radius: 8px; padding: 12px; margin-top: 10px; }
+    pre { margin: 0; }
+  </style>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-clike.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-jsx.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌐 データ取得</h1>
+      <nav>
+        <a href="index.html">トップ</a> |
+        <a href="structure.html">構造</a> |
+        <a href="navigation.html">画面遷移</a> |
+        <a href="run.html">実行方法</a> |
+        <a href="tsx.html">TSX</a> |
+        <a href="typescript.html">型定義</a> |
+        <a href="firebase.html">Firebase Auth</a> |
+        <a href="bootstrap.html">React-Bootstrap</a>
+      </nav>
+    </header>
+
+    <article class="card">
+      <header><h2>fetch API<span class="badge">標準</span></h2></header>
+      <div class="content">
+        <p>ブラウザ組み込みのHTTPクライアント。Promiseベースでシンプルに使えます。</p>
+<pre><code class="language-jsx">function UserList() {
+  const [users, setUsers] = React.useState([]);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/users')
+      .then(res => res.json())
+      .then(data => {
+        setUsers(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return &lt;p&gt;読込中...&lt;/p&gt;;
+  return (
+    &lt;ul&gt;
+      {users.map(user => &lt;li key={user.id}&gt;{user.name}&lt;/li&gt;)}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+        <div id="demo-fetch" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>async/await による記述</h2></header>
+      <div class="content">
+        <p>より読みやすくエラー処理も簡潔になります。</p>
+<pre><code class="language-jsx">function PostList() {
+  const [posts, setPosts] = React.useState([]);
+  const [error, setError] = React.useState(null);
+
+  React.useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        const res = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=5');
+        if (!res.ok) throw new Error('Failed to fetch');
+        const data = await res.json();
+        setPosts(data);
+      } catch (err) {
+        setError(err.message);
+      }
+    };
+    fetchPosts();
+  }, []);
+
+  if (error) return &lt;p style={{color: 'red'}}&gt;エラー: {error}&lt;/p&gt;;
+  return (
+    &lt;ul&gt;
+      {posts.map(post => &lt;li key={post.id}&gt;{post.title}&lt;/li&gt;)}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+        <div id="demo-async" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>axios<span class="badge">人気</span></h2></header>
+      <div class="content">
+        <p>JSONの自動パース、リクエスト/レスポンスのインターセプター、タイムアウトなど機能が豊富です。</p>
+<pre><code class="language-bash"># インストール
+npm install axios</code></pre>
+<pre><code class="language-jsx">import axios from 'axios';
+
+function TodoList() {
+  const [todos, setTodos] = React.useState([]);
+
+  React.useEffect(() => {
+    axios.get('https://jsonplaceholder.typicode.com/todos?_limit=5')
+      .then(res => setTodos(res.data))
+      .catch(err => console.error(err));
+  }, []);
+
+  return (
+    &lt;ul&gt;
+      {todos.map(todo => (
+        &lt;li key={todo.id} style={{ textDecoration: todo.completed ? 'line-through' : 'none' }}&gt;
+          {todo.title}
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+        <p>axios はデフォルトで自動的に JSON をパースするため、<code>.json()</code> 不要です。</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>POST リクエスト</h2></header>
+      <div class="content">
+<pre><code class="language-jsx">// fetch
+const createPost = async (title, body) => {
+  const res = await fetch('https://jsonplaceholder.typicode.com/posts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, body, userId: 1 })
+  });
+  return await res.json();
+};
+
+// axios
+const createPostAxios = async (title, body) => {
+  const res = await axios.post('https://jsonplaceholder.typicode.com/posts', {
+    title, body, userId: 1
+  });
+  return res.data;
+};</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>カスタムフック化<span class="badge">再利用</span></h2></header>
+      <div class="content">
+        <p>データ取得ロジックをカスタムフックに切り出すと再利用しやすくなります。</p>
+<pre><code class="language-jsx">function useFetch(url) {
+  const [data, setData] = React.useState(null);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState(null);
+
+  React.useEffect(() => {
+    fetch(url)
+      .then(res => res.json())
+      .then(data => { setData(data); setLoading(false); })
+      .catch(err => { setError(err); setLoading(false); });
+  }, [url]);
+
+  return { data, loading, error };
+}
+
+// 使用例
+function App() {
+  const { data, loading, error } = useFetch('https://jsonplaceholder.typicode.com/users');
+  if (loading) return &lt;p&gt;Loading...&lt;/p&gt;;
+  if (error) return &lt;p&gt;Error!&lt;/p&gt;;
+  return &lt;ul&gt;{data.map(u => &lt;li key={u.id}&gt;{u.name}&lt;/li&gt;)}&lt;/ul&gt;;
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>ライブラリによるキャッシュ管理<span class="badge">高度</span></h2></header>
+      <div class="content">
+        <p><strong>SWR</strong> や <strong>React Query (TanStack Query)</strong> を使うと、キャッシュ・再取得・楽観的更新などを簡単に実装できます。</p>
+<pre><code class="language-jsx">// SWR 例
+import useSWR from 'swr';
+
+const fetcher = (url) => fetch(url).then(res => res.json());
+
+function Profile() {
+  const { data, error } = useSWR('/api/user', fetcher);
+  if (error) return &lt;div&gt;エラー&lt;/div&gt;;
+  if (!data) return &lt;div&gt;読込中...&lt;/div&gt;;
+  return &lt;div&gt;{data.name}&lt;/div&gt;;
+}</code></pre>
+      </div>
+    </article>
+  </div>
+
+  <!-- Live demos -->
+  <script type="text/babel">
+    function UserList() {
+      const [users, setUsers] = React.useState([]);
+      const [loading, setLoading] = React.useState(true);
+      React.useEffect(() => {
+        fetch('https://jsonplaceholder.typicode.com/users')
+          .then(res => res.json())
+          .then(data => { setUsers(data); setLoading(false); })
+          .catch(() => setLoading(false));
+      }, []);
+      if (loading) return <p>読込中...</p>;
+      return <ul>{users.slice(0, 5).map(u => <li key={u.id}>{u.name}</li>)}</ul>;
+    }
+    ReactDOM.createRoot(document.getElementById('demo-fetch')).render(<UserList />);
+  </script>
+  <script type="text/babel">
+    function PostList() {
+      const [posts, setPosts] = React.useState([]);
+      const [error, setError] = React.useState(null);
+      React.useEffect(() => {
+        (async () => {
+          try {
+            const res = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=5');
+            if (!res.ok) throw new Error('Failed');
+            setPosts(await res.json());
+          } catch (err) { setError(err.message); }
+        })();
+      }, []);
+      if (error) return <p style={{color: 'red'}}>エラー: {error}</p>;
+      return <ul>{posts.map(p => <li key={p.id}>{p.title}</li>)}</ul>;
+    }
+    ReactDOM.createRoot(document.getElementById('demo-async')).render(<PostList />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>React-Bootstrap | React チートページ</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link href="https://unpkg.com/prismjs@1.29.0/themes/prism.min.css" rel="stylesheet" />
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; line-height: 1.6; background: #f5f7fb; margin: 0; }
+    .container-main { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    header { text-align: center; padding: 20px 0; }
+    h1 { color: #0ea5e9; margin: 0 0 8px; }
+    nav { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; font-size: 14px; }
+    nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    nav a:hover { text-decoration: underline; }
+    .card-custom { background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e5e7eb; margin-bottom: 18px; }
+    .card-custom header { background: #f0f9ff; border-bottom: 1px solid #e5e7eb; padding: 12px 16px; text-align: left; }
+    .card-custom header h2 { margin: 0; font-size: 18px; color: #0ea5e9; }
+    .card-custom .content { padding: 16px; }
+    .badge-custom { display: inline-block; background: #10b981; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; margin-left: 6px; }
+    .demo { border: 1px dashed #d1d5db; background: #fafafa; border-radius: 8px; padding: 12px; margin-top: 10px; }
+    pre { margin: 0; }
+  </style>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-clike.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-jsx.min.js"></script>
+  <!-- React-Bootstrap UMD (for demo) -->
+  <script src="https://unpkg.com/react-bootstrap@2/dist/react-bootstrap.min.js" crossorigin></script>
+</head>
+<body>
+  <div class="container-main">
+    <header>
+      <h1>🎨 React-Bootstrap</h1>
+      <nav>
+        <a href="index.html">トップ</a> |
+        <a href="structure.html">構造</a> |
+        <a href="navigation.html">画面遷移</a> |
+        <a href="run.html">実行方法</a> |
+        <a href="tsx.html">TSX</a> |
+        <a href="typescript.html">型定義</a> |
+        <a href="data-fetching.html">データ取得</a> |
+        <a href="firebase.html">Firebase Auth</a>
+      </nav>
+    </header>
+
+    <article class="card-custom">
+      <header><h2>React-Bootstrap とは<span class="badge-custom">UIライブラリ</span></h2></header>
+      <div class="content">
+        <p>Bootstrap を React コンポーネント化したライブラリ。jQueryに依存せず、Reactのpropsで扱えます。</p>
+<pre><code class="language-bash"># インストール
+npm install react-bootstrap bootstrap</code></pre>
+<pre><code class="language-jsx">// App.js 等でCSSをインポート
+import 'bootstrap/dist/css/bootstrap.min.css';</code></pre>
+      </div>
+    </article>
+
+    <article class="card-custom">
+      <header><h2>Button<span class="badge-custom">基本</span></h2></header>
+      <div class="content">
+<pre><code class="language-jsx">import { Button } from 'react-bootstrap';
+
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;Button variant="primary"&gt;Primary&lt;/Button&gt;
+      &lt;Button variant="secondary"&gt;Secondary&lt;/Button&gt;
+      &lt;Button variant="success"&gt;Success&lt;/Button&gt;
+      &lt;Button variant="danger"&gt;Danger&lt;/Button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+        <div id="demo-button" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card-custom">
+      <header><h2>Alert（通知）</h2></header>
+      <div class="content">
+<pre><code class="language-jsx">import { Alert } from 'react-bootstrap';
+
+function AlertDemo() {
+  return (
+    &lt;div&gt;
+      &lt;Alert variant="info"&gt;これは情報メッセージです。&lt;/Alert&gt;
+      &lt;Alert variant="warning"&gt;警告メッセージ&lt;/Alert&gt;
+      &lt;Alert variant="success"&gt;成功メッセージ&lt;/Alert&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+        <div id="demo-alert" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card-custom">
+      <header><h2>Modal（ダイアログ）</h2></header>
+      <div class="content">
+<pre><code class="language-jsx">import { Modal, Button } from 'react-bootstrap';
+
+function ModalDemo() {
+  const [show, setShow] = React.useState(false);
+  return (
+    &lt;&gt;
+      &lt;Button onClick={() => setShow(true)}&gt;モーダルを開く&lt;/Button&gt;
+      &lt;Modal show={show} onHide={() => setShow(false)}&gt;
+        &lt;Modal.Header closeButton&gt;
+          &lt;Modal.Title&gt;タイトル&lt;/Modal.Title&gt;
+        &lt;/Modal.Header&gt;
+        &lt;Modal.Body&gt;モーダルの内容です。&lt;/Modal.Body&gt;
+        &lt;Modal.Footer&gt;
+          &lt;Button variant="secondary" onClick={() => setShow(false)}&gt;閉じる&lt;/Button&gt;
+          &lt;Button variant="primary"&gt;保存&lt;/Button&gt;
+        &lt;/Modal.Footer&gt;
+      &lt;/Modal&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+        <div id="demo-modal" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card-custom">
+      <header><h2>Card（カード）</h2></header>
+      <div class="content">
+<pre><code class="language-jsx">import { Card, Button } from 'react-bootstrap';
+
+function CardDemo() {
+  return (
+    &lt;Card style={{ width: '18rem' }}&gt;
+      &lt;Card.Body&gt;
+        &lt;Card.Title&gt;カードタイトル&lt;/Card.Title&gt;
+        &lt;Card.Text&gt;カードの本文です。&lt;/Card.Text&gt;
+        &lt;Button variant="primary"&gt;詳細を見る&lt;/Button&gt;
+      &lt;/Card.Body&gt;
+    &lt;/Card&gt;
+  );
+}</code></pre>
+        <div id="demo-card" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card-custom">
+      <header><h2>Form（フォーム）</h2></header>
+      <div class="content">
+<pre><code class="language-jsx">import { Form, Button } from 'react-bootstrap';
+
+function FormDemo() {
+  const [email, setEmail] = React.useState("");
+  return (
+    &lt;Form&gt;
+      &lt;Form.Group className="mb-3"&gt;
+        &lt;Form.Label&gt;メールアドレス&lt;/Form.Label&gt;
+        &lt;Form.Control type="email" placeholder="例: user@example.com" value={email} onChange={e => setEmail(e.target.value)} /&gt;
+        &lt;Form.Text className="text-muted"&gt;入力内容は共有されません。&lt;/Form.Text&gt;
+      &lt;/Form.Group&gt;
+      &lt;Button variant="primary" type="submit"&gt;送信&lt;/Button&gt;
+    &lt;/Form&gt;
+  );
+}</code></pre>
+        <div id="demo-form" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card-custom">
+      <header><h2>Navbar（ナビゲーション）</h2></header>
+      <div class="content">
+<pre><code class="language-jsx">import { Navbar, Nav, Container } from 'react-bootstrap';
+
+function NavbarDemo() {
+  return (
+    &lt;Navbar bg="dark" variant="dark" expand="lg"&gt;
+      &lt;Container&gt;
+        &lt;Navbar.Brand href="#"&gt;MyApp&lt;/Navbar.Brand&gt;
+        &lt;Navbar.Toggle aria-controls="basic-navbar-nav" /&gt;
+        &lt;Navbar.Collapse id="basic-navbar-nav"&gt;
+          &lt;Nav className="me-auto"&gt;
+            &lt;Nav.Link href="#home"&gt;Home&lt;/Nav.Link&gt;
+            &lt;Nav.Link href="#about"&gt;About&lt;/Nav.Link&gt;
+          &lt;/Nav&gt;
+        &lt;/Navbar.Collapse&gt;
+      &lt;/Container&gt;
+    &lt;/Navbar&gt;
+  );
+}</code></pre>
+        <div id="demo-navbar" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card-custom">
+      <header><h2>Spinner（読込中）</h2></header>
+      <div class="content">
+<pre><code class="language-jsx">import { Spinner } from 'react-bootstrap';
+
+function SpinnerDemo() {
+  return &lt;Spinner animation="border" role="status"&gt;&lt;span className="visually-hidden"&gt;Loading...&lt;/span&gt;&lt;/Spinner&gt;;
+}</code></pre>
+        <div id="demo-spinner" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card-custom">
+      <header><h2>実務でのTips</h2></header>
+      <div class="content">
+        <ul>
+          <li>Bootstrap のグリッドシステム（<code>Container</code>, <code>Row</code>, <code>Col</code>）でレイアウト</li>
+          <li>カスタムテーマ（SCSS変数）で統一感のあるデザインに</li>
+          <li>公式ドキュメント: <a href="https://react-bootstrap.github.io/" target="_blank" rel="noopener">react-bootstrap.github.io</a></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <!-- Live demos -->
+  <script type="text/babel">
+    const { Button, Alert, Modal, Card, Form, Navbar, Nav, Container, Spinner } = ReactBootstrap;
+
+    function ButtonDemo() {
+      return (
+        <div style={{display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
+          <Button variant="primary">Primary</Button>
+          <Button variant="secondary">Secondary</Button>
+          <Button variant="success">Success</Button>
+          <Button variant="danger">Danger</Button>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('demo-button')).render(<ButtonDemo />);
+
+    function AlertDemo() {
+      return (
+        <div>
+          <Alert variant="info">これは情報メッセージです。</Alert>
+          <Alert variant="warning">警告メッセージ</Alert>
+          <Alert variant="success">成功メッセージ</Alert>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('demo-alert')).render(<AlertDemo />);
+
+    function ModalDemo() {
+      const [show, setShow] = React.useState(false);
+      return (
+        <>
+          <Button onClick={() => setShow(true)}>モーダルを開く</Button>
+          <Modal show={show} onHide={() => setShow(false)}>
+            <Modal.Header closeButton><Modal.Title>タイトル</Modal.Title></Modal.Header>
+            <Modal.Body>モーダルの内容です。</Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={() => setShow(false)}>閉じる</Button>
+              <Button variant="primary">保存</Button>
+            </Modal.Footer>
+          </Modal>
+        </>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('demo-modal')).render(<ModalDemo />);
+
+    function CardDemo() {
+      return (
+        <Card style={{ width: '18rem' }}>
+          <Card.Body>
+            <Card.Title>カードタイトル</Card.Title>
+            <Card.Text>カードの本文です。</Card.Text>
+            <Button variant="primary">詳細を見る</Button>
+          </Card.Body>
+        </Card>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('demo-card')).render(<CardDemo />);
+
+    function FormDemo() {
+      const [email, setEmail] = React.useState("");
+      return (
+        <Form>
+          <Form.Group className="mb-3">
+            <Form.Label>メールアドレス</Form.Label>
+            <Form.Control type="email" placeholder="例: user@example.com" value={email} onChange={e => setEmail(e.target.value)} />
+            <Form.Text className="text-muted">入力内容は共有されません。</Form.Text>
+          </Form.Group>
+          <Button variant="primary" type="submit">送信</Button>
+        </Form>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('demo-form')).render(<FormDemo />);
+
+    function NavbarDemo() {
+      return (
+        <Navbar bg="dark" variant="dark" expand="lg">
+          <Container>
+            <Navbar.Brand href="#">MyApp</Navbar.Brand>
+            <Navbar.Toggle aria-controls="basic-navbar-nav" />
+            <Navbar.Collapse id="basic-navbar-nav">
+              <Nav className="me-auto">
+                <Nav.Link href="#home">Home</Nav.Link>
+                <Nav.Link href="#about">About</Nav.Link>
+              </Nav>
+            </Navbar.Collapse>
+          </Container>
+        </Navbar>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('demo-navbar')).render(<NavbarDemo />);
+
+    function SpinnerDemo() {
+      return <Spinner animation="border" role="status"><span className="visually-hidden">Loading...</span></Spinner>;
+    }
+    ReactDOM.createRoot(document.getElementById('demo-spinner')).render(<SpinnerDemo />);
+  </script>
+</body>
+</html>

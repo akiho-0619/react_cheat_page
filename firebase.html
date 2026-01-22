@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firebase Authentication | React チートページ</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link href="https://unpkg.com/prismjs@1.29.0/themes/prism.min.css" rel="stylesheet" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; line-height: 1.6; background: #f5f7fb; margin: 0; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    header { text-align: center; padding: 20px 0; }
+    h1 { color: #0ea5e9; margin: 0 0 8px; }
+    nav { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; font-size: 14px; }
+    nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    nav a:hover { text-decoration: underline; }
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e5e7eb; margin-bottom: 18px; }
+    .card header { background: #f0f9ff; border-bottom: 1px solid #e5e7eb; padding: 12px 16px; text-align: left; }
+    .card header h2 { margin: 0; font-size: 18px; color: #0ea5e9; }
+    .card .content { padding: 16px; }
+    .badge { display: inline-block; background: #10b981; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; margin-left: 6px; }
+    pre { margin: 0; }
+  </style>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-clike.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-jsx.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔐 Firebase Auth</h1>
+      <nav>
+        <a href="index.html">トップ</a> |
+        <a href="structure.html">構造</a> |
+        <a href="navigation.html">画面遷移</a> |
+        <a href="run.html">実行方法</a> |
+        <a href="tsx.html">TSX</a> |
+        <a href="typescript.html">型定義</a> |
+        <a href="data-fetching.html">データ取得</a> |
+        <a href="bootstrap.html">React-Bootstrap</a>
+      </nav>
+    </header>
+
+    <article class="card">
+      <header><h2>Firebase とは<span class="badge">BaaS</span></h2></header>
+      <div class="content">
+        <p>Google提供のバックエンドサービス。認証・DB・ストレージ・ホスティングなどをまとめて提供します。</p>
+        <p><strong>Firebase Authentication</strong> はメール/パスワード、Google/Twitter/GitHub認証などを簡単に実装できます。</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>セットアップ</h2></header>
+      <div class="content">
+        <ol>
+          <li><a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console</a> でプロジェクト作成</li>
+          <li>Authentication → Sign-in method でメールなど有効化</li>
+          <li>プロジェクト設定から API キーなどを取得</li>
+        </ol>
+<pre><code class="language-bash"># インストール
+npm install firebase</code></pre>
+<pre><code class="language-javascript">// firebase.js（設定ファイル）
+import { initializeApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  // ...他の設定
+};
+
+const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>サインアップ（登録）</h2></header>
+      <div class="content">
+<pre><code class="language-jsx">import { createUserWithEmailAndPassword } from "firebase/auth";
+import { auth } from "./firebase";
+
+function SignUp() {
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+
+  const handleSignUp = async (e) => {
+    e.preventDefault();
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      console.log("登録成功:", userCredential.user);
+      alert("アカウント作成完了！");
+    } catch (error) {
+      console.error(error.message);
+      alert("エラー: " + error.message);
+    }
+  };
+
+  return (
+    &lt;form onSubmit={handleSignUp}&gt;
+      &lt;input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" required /&gt;
+      &lt;input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" required /&gt;
+      &lt;button type="submit"&gt;サインアップ&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>ログイン</h2></header>
+      <div class="content">
+<pre><code class="language-jsx">import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "./firebase";
+
+function SignIn() {
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+
+  const handleSignIn = async (e) => {
+    e.preventDefault();
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      console.log("ログイン成功:", userCredential.user);
+      alert("ログインしました！");
+    } catch (error) {
+      console.error(error.message);
+      alert("エラー: " + error.message);
+    }
+  };
+
+  return (
+    &lt;form onSubmit={handleSignIn}&gt;
+      &lt;input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" required /&gt;
+      &lt;input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" required /&gt;
+      &lt;button type="submit"&gt;ログイン&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>ログアウト</h2></header>
+      <div class="content">
+<pre><code class="language-jsx">import { signOut } from "firebase/auth";
+import { auth } from "./firebase";
+
+function LogOut() {
+  const handleLogOut = async () => {
+    try {
+      await signOut(auth);
+      alert("ログアウトしました");
+    } catch (error) {
+      console.error(error.message);
+    }
+  };
+
+  return &lt;button onClick={handleLogOut}&gt;ログアウト&lt;/button&gt;;
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>ログイン状態の監視<span class="badge">重要</span></h2></header>
+      <div class="content">
+        <p><code>onAuthStateChanged</code> でログイン状態をリアルタイム監視できます。</p>
+<pre><code class="language-jsx">import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "./firebase";
+
+function App() {
+  const [user, setUser] = React.useState(null);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+    });
+    return () => unsubscribe(); // クリーンアップ
+  }, []);
+
+  if (loading) return &lt;p&gt;読込中...&lt;/p&gt;;
+  return (
+    &lt;div&gt;
+      {user ? (
+        &lt;div&gt;
+          &lt;p&gt;ログイン中: {user.email}&lt;/p&gt;
+          &lt;LogOut /&gt;
+        &lt;/div&gt;
+      ) : (
+        &lt;div&gt;
+          &lt;p&gt;未ログイン&lt;/p&gt;
+          &lt;SignIn /&gt;
+        &lt;/div&gt;
+      )}
+    &lt;/div&gt;
+  );
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>Google ログイン<span class="badge">OAuth</span></h2></header>
+      <div class="content">
+<pre><code class="language-jsx">import { signInWithPopup, GoogleAuthProvider } from "firebase/auth";
+import { auth } from "./firebase";
+
+function GoogleSignIn() {
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      const result = await signInWithPopup(auth, provider);
+      console.log("Google ログイン成功:", result.user);
+      alert("Googleでログインしました！");
+    } catch (error) {
+      console.error(error.message);
+    }
+  };
+
+  return &lt;button onClick={handleGoogleSignIn}&gt;Googleでログイン&lt;/button&gt;;
+}</code></pre>
+        <p>Twitter、GitHub、Facebookなど他のプロバイダも同様に実装できます。</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>実務でのTips</h2></header>
+      <div class="content">
+        <ul>
+          <li>認証状態を <strong>Context</strong> で管理し、全コンポーネントから参照できるようにする</li>
+          <li>プライベートルート（未ログイン時はログイン画面へリダイレクト）を実装</li>
+          <li>環境変数（<code>.env</code>）で API キーを管理</li>
+          <li>Firebase Security Rules でデータアクセス制御</li>
+          <li>メール確認（<code>sendEmailVerification</code>）やパスワードリセット（<code>sendPasswordResetEmail</code>）も活用</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

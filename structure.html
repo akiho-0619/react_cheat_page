@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>構造ガイド | React チートページ</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link href="https://unpkg.com/prismjs@1.29.0/themes/prism.min.css" rel="stylesheet" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; line-height: 1.6; background: #f5f7fb; margin: 0; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    header { text-align: center; padding: 20px 0; }
+    h1 { color: #0ea5e9; margin: 0 0 8px; }
+    nav { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
+    nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    nav a:hover { text-decoration: underline; }
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e5e7eb; margin-bottom: 18px; }
+    .card header { background: #f0f9ff; border-bottom: 1px solid #e5e7eb; padding: 12px 16px; text-align: left; }
+    .card header h2 { margin: 0; font-size: 18px; color: #0ea5e9; }
+    .card .content { padding: 16px; }
+    .badge { display: inline-block; background: #10b981; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; margin-left: 6px; }
+    pre { margin: 0; }
+  </style>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-clike.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-jsx.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📦 プロジェクト構造</h1>
+      <nav>
+        <a href="index.html">トップ</a> |
+        <a href="navigation.html">画面遷移</a> |
+        <a href="run.html">実行方法</a> |
+        <a href="tsx.html">TSX</a> |
+        <a href="typescript.html">型定義</a> |
+        <a href="data-fetching.html">データ取得</a> |
+        <a href="firebase.html">Firebase Auth</a> |
+        <a href="bootstrap.html">React-Bootstrap</a>
+      </nav>
+    </header>
+
+    <article class="card">
+      <header><h2>最小構成（CDN利用）<span class="badge">学習向け</span></h2></header>
+      <div class="content">
+        <p>CDNからライブラリを読み込むだけで動く最小構成。ビルド不要・静的ホスティングに適します。</p>
+<pre><code class="language-text">react_cheat_page/
+├─ index.html          # チートページ（ライブデモ）
+├─ structure.html      # 構造・設計のガイド
+├─ navigation.html     # 画面遷移のガイド（React Router含む）
+├─ run.html            # 実行方法（ローカル/クラウド）
+└─ README.md           # まとめ・使い方
+</code></pre>
+        <p>利点: セットアップ簡単。欠点: 本番利用時の最適化や型支援が弱い。</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>推奨構成（本番/拡張）<span class="badge">実務向け</span></h2></header>
+      <div class="content">
+        <p>ビルドツール（Vite等）を使い、モジュール分割や型チェック、最適化を行う構成。</p>
+<pre><code class="language-text">my-app/
+├─ src/
+│  ├─ components/      # UIコンポーネント
+│  ├─ pages/           # 画面単位コンポーネント
+│  ├─ hooks/           # カスタムフック
+│  ├─ context/         # 共有状態
+│  ├─ assets/          # 画像、スタイル
+│  └─ main.tsx         # エントリーポイント
+├─ index.html          # ルートHTML
+├─ package.json        # 依存パッケージ
+├─ tsconfig.json       # TypeScript設定（任意）
+└─ vite.config.ts      # Vite設定
+</code></pre>
+        <p>利点: 開発体験が良く、パフォーマンス最適化が容易。</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>設計のキーポイント</h2></header>
+      <div class="content">
+        <ul>
+          <li><strong>コンポーネント分割:</strong> 再利用可能・単一責務を意識する</li>
+          <li><strong>状態管理:</strong> 局所は `useState`、共有は `Context` or 外部（Redux/Zustand等）</li>
+          <li><strong>データ取得:</strong> `useEffect` + fetch/Axios。SWR/React Queryでキャッシュ管理</li>
+          <li><strong>ルーティング:</strong> React Routerで画面遷移を定義</li>
+          <li><strong>スタイル:</strong> CSS Modules/Tailwind/Chakra UIなど</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>ミニ例: コンポーネント構造</h2></header>
+      <div class="content">
+<pre><code class="language-jsx">function Layout({ children }) {
+  return (
+    &lt;main style={{ padding: 16 }}&gt;
+      &lt;header&gt;共通ヘッダー&lt;/header&gt;
+      {children}
+      &lt;footer&gt;共通フッター&lt;/footer&gt;
+    &lt;/main&gt;
+  );
+}
+
+function Page() {
+  return &lt;Layout&gt;&lt;h2&gt;ページコンテンツ&lt;/h2&gt;&lt;/Layout&gt;;
+}</code></pre>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

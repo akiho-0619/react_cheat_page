@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TypeScript型定義 | React チートページ</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link href="https://unpkg.com/prismjs@1.29.0/themes/prism.min.css" rel="stylesheet" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; line-height: 1.6; background: #f5f7fb; margin: 0; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    header { text-align: center; padding: 20px 0; }
+    h1 { color: #0ea5e9; margin: 0 0 8px; }
+    nav { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; font-size: 14px; }
+    nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    nav a:hover { text-decoration: underline; }
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e5e7eb; margin-bottom: 18px; }
+    .card header { background: #f0f9ff; border-bottom: 1px solid #e5e7eb; padding: 12px 16px; text-align: left; }
+    .card header h2 { margin: 0; font-size: 18px; color: #0ea5e9; }
+    .card .content { padding: 16px; }
+    .badge { display: inline-block; background: #10b981; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; margin-left: 6px; }
+    pre { margin: 0; }
+  </style>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-clike.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-typescript.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔷 TypeScript 型定義</h1>
+      <nav>
+        <a href="index.html">トップ</a> |
+        <a href="structure.html">構造</a> |
+        <a href="navigation.html">画面遷移</a> |
+        <a href="run.html">実行方法</a> |
+        <a href="tsx.html">TSX</a> |
+        <a href="data-fetching.html">データ取得</a> |
+        <a href="firebase.html">Firebase Auth</a> |
+        <a href="bootstrap.html">React-Bootstrap</a>
+      </nav>
+    </header>
+
+    <article class="card">
+      <header><h2>基本の型<span class="badge">基礎</span></h2></header>
+      <div class="content">
+<pre><code class="language-typescript">// プリミティブ型
+let name: string = "太郎";
+let age: number = 25;
+let isActive: boolean = true;
+
+// 配列
+let items: string[] = ["A", "B", "C"];
+let nums: Array&lt;number&gt; = [1, 2, 3];
+
+// オブジェクト
+type User = {
+  id: number;
+  name: string;
+  email?: string; // オプショナル
+};
+
+// Union型（複数の型を許可）
+let status: "pending" | "success" | "error";
+
+// null/undefined を許可
+let maybeValue: string | null = null;</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>関数の型定義</h2></header>
+      <div class="content">
+<pre><code class="language-typescript">// 引数・戻り値に型を指定
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+// アロー関数
+const greet = (name: string): string => `Hello, ${name}`;
+
+// オプショナル引数
+function log(msg: string, level?: "info" | "warn"): void {
+  console.log(`[${level ?? "info"}] ${msg}`);
+}
+
+// デフォルト引数
+function createUser(name: string, role: string = "user") {
+  return { name, role };
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>interface と type</h2></header>
+      <div class="content">
+        <p>どちらもオブジェクトの形を定義しますが、<code>interface</code> は拡張しやすく、<code>type</code> はUnion等に対応します。</p>
+<pre><code class="language-typescript">// interface（拡張可能）
+interface User {
+  id: number;
+  name: string;
+}
+
+interface Admin extends User {
+  permissions: string[];
+}
+
+// type（Union等に対応）
+type Response = SuccessResponse | ErrorResponse;
+
+type SuccessResponse = {
+  status: "success";
+  data: any;
+};
+
+type ErrorResponse = {
+  status: "error";
+  message: string;
+};</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>ジェネリクス（汎用型）</h2></header>
+      <div class="content">
+        <p>型を引数として受け取り、再利用可能な型を定義します。</p>
+<pre><code class="language-typescript">// 配列の最初の要素を返す
+function first&lt;T&gt;(arr: T[]): T | undefined {
+  return arr[0];
+}
+
+const num = first([1, 2, 3]); // number | undefined
+const str = first(["a", "b"]); // string | undefined
+
+// APIレスポンスの型
+type ApiResponse&lt;T&gt; = {
+  data: T;
+  status: number;
+};
+
+type UserResponse = ApiResponse&lt;User&gt;;
+// → { data: User; status: number; }</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>React コンポーネントの型</h2></header>
+      <div class="content">
+<pre><code class="language-typescript">import { FC, ReactNode } from 'react';
+
+// 関数コンポーネント（FC を使う場合）
+const Button: FC&lt;{ label: string }&gt; = ({ label }) => {
+  return &lt;button&gt;{label}&lt;/button&gt;;
+};
+
+// 通常の関数型（推奨）
+type CardProps = {
+  title: string;
+  children: ReactNode;
+};
+
+function Card({ title, children }: CardProps) {
+  return (
+    &lt;div&gt;
+      &lt;h3&gt;{title}&lt;/h3&gt;
+      {children}
+    &lt;/div&gt;
+  );
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>ユーティリティ型<span class="badge">便利</span></h2></header>
+      <div class="content">
+        <p>TypeScript組み込みの便利な型操作機能です。</p>
+<pre><code class="language-typescript">type User = {
+  id: number;
+  name: string;
+  email: string;
+};
+
+// Partial: すべてのプロパティをオプショナルに
+type PartialUser = Partial&lt;User&gt;;
+// → { id?: number; name?: string; email?: string; }
+
+// Pick: 一部のプロパティのみ抽出
+type UserPreview = Pick&lt;User, "id" | "name"&gt;;
+// → { id: number; name: string; }
+
+// Omit: 一部のプロパティを除外
+type UserWithoutEmail = Omit&lt;User, "email"&gt;;
+// → { id: number; name: string; }
+
+// Record: キーと値の型を指定
+type UserMap = Record&lt;string, User&gt;;
+// → { [key: string]: User; }</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>型ガード</h2></header>
+      <div class="content">
+        <p>実行時に型を絞り込み、安全に処理を行う技法です。</p>
+<pre><code class="language-typescript">type Success = { status: "success"; data: string };
+type Failure = { status: "error"; message: string };
+type Result = Success | Failure;
+
+function handleResult(result: Result) {
+  // 型ガード（if文で判定）
+  if (result.status === "success") {
+    console.log(result.data); // data にアクセス可
+  } else {
+    console.log(result.message); // message にアクセス可
+  }
+}
+
+// typeof ガード
+function printValue(value: string | number) {
+  if (typeof value === "string") {
+    console.log(value.toUpperCase());
+  } else {
+    console.log(value.toFixed(2));
+  }
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>実務でのTips</h2></header>
+      <div class="content">
+        <ul>
+          <li><code>types.ts</code> や <code>types/</code> フォルダで型定義を一元管理</li>
+          <li>API レスポンスは型定義してタイプセーフに扱う</li>
+          <li><code>unknown</code> を使って安全に型推論を行う（<code>any</code> より推奨）</li>
+          <li><code>as const</code> でリテラル型を維持</li>
+          <li>ESLint + TypeScript プラグインで型エラーを事前検出</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</body>
+</html>

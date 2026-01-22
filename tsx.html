@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSX | React チートページ</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link href="https://unpkg.com/prismjs@1.29.0/themes/prism.min.css" rel="stylesheet" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; line-height: 1.6; background: #f5f7fb; margin: 0; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    header { text-align: center; padding: 20px 0; }
+    h1 { color: #0ea5e9; margin: 0 0 8px; }
+    nav { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; font-size: 14px; }
+    nav a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    nav a:hover { text-decoration: underline; }
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); overflow: hidden; border: 1px solid #e5e7eb; margin-bottom: 18px; }
+    .card header { background: #f0f9ff; border-bottom: 1px solid #e5e7eb; padding: 12px 16px; text-align: left; }
+    .card header h2 { margin: 0; font-size: 18px; color: #0ea5e9; }
+    .card .content { padding: 16px; }
+    .badge { display: inline-block; background: #10b981; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 12px; margin-left: 6px; }
+    pre { margin: 0; }
+    .demo { border: 1px dashed #d1d5db; background: #fafafa; border-radius: 8px; padding: 12px; margin-top: 10px; }
+  </style>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-clike.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-jsx.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-typescript.min.js"></script>
+  <script src="https://unpkg.com/prismjs@1.29.0/components/prism-tsx.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📘 TSX</h1>
+      <nav>
+        <a href="index.html">トップ</a> |
+        <a href="structure.html">構造</a> |
+        <a href="navigation.html">画面遷移</a> |
+        <a href="run.html">実行方法</a> |
+        <a href="typescript.html">型定義</a> |
+        <a href="data-fetching.html">データ取得</a> |
+        <a href="firebase.html">Firebase Auth</a> |
+        <a href="bootstrap.html">React-Bootstrap</a>
+      </nav>
+    </header>
+
+    <article class="card">
+      <header><h2>TSXとは<span class="badge">基礎</span></h2></header>
+      <div class="content">
+        <p>TSXはTypeScriptでJSXを記述できる拡張構文です。型安全性を保ちながらReactコンポーネントを記述できます。</p>
+<pre><code class="language-tsx">// .tsx ファイル
+interface Props {
+  name: string;
+  age: number;
+}
+
+function Greeting({ name, age }: Props) {
+  return &lt;h3&gt;{name} さん（{age}歳）&lt;/h3&gt;;
+}
+
+function App() {
+  return &lt;Greeting name="太郎" age={25} /&gt;;
+}</code></pre>
+        <p>拡張子は <code>.tsx</code> を使用します。TypeScriptコンパイラが型チェックとトランスパイルを行います。</p>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>Props の型定義</h2></header>
+      <div class="content">
+        <p>Propsに型を付けることで、不正な値の受け渡しをコンパイル時に検出できます。</p>
+<pre><code class="language-tsx">// 基本
+type ButtonProps = {
+  label: string;
+  onClick: () => void;
+};
+
+// オプショナル（?）
+type UserCardProps = {
+  name: string;
+  email?: string; // 省略可
+};
+
+// children を含む
+type LayoutProps = {
+  title: string;
+  children: React.ReactNode;
+};
+
+function Layout({ title, children }: LayoutProps) {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;{title}&lt;/h1&gt;
+      {children}
+    &lt;/div&gt;
+  );
+}</code></pre>
+        <div id="demo-props" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>State の型定義</h2></header>
+      <div class="content">
+        <p><code>useState</code> にジェネリクスで型を指定できます。初期値から推論されることもあります。</p>
+<pre><code class="language-tsx">// 自動推論（推奨）
+const [count, setCount] = useState(0); // number と推論
+
+// 明示的指定
+const [user, setUser] = useState&lt;User | null&gt;(null);
+
+// 配列の型
+const [items, setItems] = useState&lt;string[]&gt;([]);
+
+// オブジェクトの型
+type FormData = { name: string; email: string };
+const [form, setForm] = useState&lt;FormData&gt;({ name: "", email: "" });</code></pre>
+        <div id="demo-state" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>イベントハンドラの型</h2></header>
+      <div class="content">
+        <p>イベントハンドラには React が提供する型を使用します。</p>
+<pre><code class="language-tsx">// クリックイベント
+const handleClick = (e: React.MouseEvent&lt;HTMLButtonElement&gt;) => {
+  console.log('clicked', e.currentTarget);
+};
+
+// 入力変更イベント
+const handleChange = (e: React.ChangeEvent&lt;HTMLInputElement&gt;) => {
+  console.log(e.target.value);
+};
+
+// フォーム送信
+const handleSubmit = (e: React.FormEvent&lt;HTMLFormElement&gt;) => {
+  e.preventDefault();
+};
+
+function Form() {
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;input onChange={handleChange} /&gt;
+      &lt;button onClick={handleClick}&gt;送信&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>useRef の型定義</h2></header>
+      <div class="content">
+        <p><code>useRef</code> には要素の型をジェネリクスで指定します。</p>
+<pre><code class="language-tsx">function InputFocus() {
+  const inputRef = useRef&lt;HTMLInputElement&gt;(null);
+
+  const focusInput = () => {
+    inputRef.current?.focus();
+  };
+
+  return (
+    &lt;&gt;
+      &lt;input ref={inputRef} /&gt;
+      &lt;button onClick={focusInput}&gt;フォーカス&lt;/button&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+        <div id="demo-ref" class="demo"></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <header><h2>実務での活用</h2></header>
+      <div class="content">
+        <ul>
+          <li>ViteやNext.jsでプロジェクト作成時に <code>--template react-ts</code> を指定</li>
+          <li><code>tsconfig.json</code> で <code>"jsx": "react-jsx"</code> を設定</li>
+          <li>型定義ファイル（<code>types.ts</code>）を別ファイルで管理して再利用</li>
+          <li>API レスポンスの型を定義してタイプセーフに扱う</li>
+        </ul>
+<pre><code class="language-powershell"># Vite で TypeScript + React プロジェクト作成
+npm create vite@latest my-app -- --template react-ts
+cd my-app
+npm install
+npm run dev</code></pre>
+      </div>
+    </article>
+  </div>
+
+  <!-- Live demos -->
+  <script type="text/babel">
+    function Layout({ title, children }) {
+      return (
+        <div style={{padding: '12px', border: '1px solid #ccc'}}>
+          <h3 style={{margin: '0 0 8px'}}>{title}</h3>
+          {children}
+        </div>
+      );
+    }
+    function PropsDemo() {
+      return <Layout title="タイトル"><p>コンテンツ部分</p></Layout>;
+    }
+    ReactDOM.createRoot(document.getElementById('demo-props')).render(<PropsDemo />);
+  </script>
+  <script type="text/babel">
+    function StateDemo() {
+      const [count, setCount] = React.useState(0);
+      return (
+        <div style={{display: 'flex', gap: '8px', alignItems: 'center'}}>
+          <button onClick={() => setCount(c => c + 1)} style={{padding: '6px 12px'}}>+1</button>
+          <span>Count: {count}</span>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('demo-state')).render(<StateDemo />);
+  </script>
+  <script type="text/babel">
+    function RefDemo() {
+      const inputRef = React.useRef(null);
+      const focusInput = () => { inputRef.current?.focus(); };
+      return (
+        <div style={{display: 'flex', gap: '8px'}}>
+          <input ref={inputRef} placeholder="テキスト" style={{padding: '6px'}} />
+          <button onClick={focusInput} style={{padding: '6px 12px'}}>フォーカス</button>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('demo-ref')).render(<RefDemo />);
+  </script>
+</body>
+</html>
